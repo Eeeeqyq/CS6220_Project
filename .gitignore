@@ -225,3 +225,6 @@ data/
 *.zip
 *.parquet
 !sample_2024_01.csv
+
+# Project proposal (local only)
+Predicting_Flight_Arrival_Delays.pdf

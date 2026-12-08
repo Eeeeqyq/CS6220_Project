@@ -4,25 +4,47 @@
 
 ## Overview
 
-We predict whether a US domestic flight will arrive 15 or more minutes late (`ArrDel15`) using only information available before departure. The data comes from the Bureau of Transportation Statistics (BTS) *Reporting Carrier On-Time Performance (1987–present)* dataset. We train on 2024, validate on January–June 2025, and test on July–December 2025.
+We predict whether a flight departing one of four major Northeast airports — Boston Logan (BOS), Newark (EWR), New York JFK (JFK), and Philadelphia (PHL) — will arrive 15 or more minutes late (`ArrDel15`), using only information available before departure. If the data for all four airports proves too large to handle, we may narrow the scope to BOS only.
 
-**Team:** [TODO: names]
+The data comes from the Bureau of Transportation Statistics (BTS) *Reporting Carrier On-Time Performance (1987–present)* dataset, covering January 2024 through August 2026 (32 months).
+
+**Team:** Tianyou (Eric) Lyu and Marco Lopez
+
+## Project Plan
+
+**Data split (by time).** Flights on the same day share weather and congestion, so we split by date instead of at random:
+
+| Split | Period | Months | Use |
+|---|---|---|---|
+| Train | Jan 2024 – Jun 2025 | 18 | Model fitting |
+| Validation | Jul 2025 – Dec 2025 | 6 | Hyperparameter tuning, model selection, threshold choice |
+| Test | Jan 2026 – Aug 2026 | 8 | Final evaluation, used once |
+
+After model selection, we may retrain the best model on train + validation before the final test evaluation.
+
+**Inputs.** Only fields known before departure: airline, origin, destination, distance, scheduled departure and arrival hour, day of week, and month, plus derived features such as holiday proximity and the number of flights scheduled at the origin airport in the same hour. Fields recorded after departure (`DepTime`, `DepDelay`, `ArrTime`, `ArrDelay`, and the delay-cause fields) are used only to build the label or for error analysis. Cancelled and diverted flights are excluded from the main task.
+
+**Models.** Majority-class baseline, historical-rate baseline (late rate by route, or by airline and departure hour), logistic regression, decision tree, random forest, XGBoost, and a multilayer perceptron. KNN is optional, run on a sample.
+
+**Metrics** (for the "late" class): precision, recall, F1, ROC AUC, PR AUC, and the confusion matrix. We use class weights where supported and pick each model's decision threshold on the validation set to maximize F1.
 
 ## Repository Structure
 
 ```
 .
 ├── data/
-│   ├── raw/              # Monthly BTS CSVs (YYYY_MM.csv), not committed
+│   ├── raw/              # Monthly BTS files (YYYY_MM), Jan 2024 – Aug 2026, not committed
 │   └── processed/        # Parquet files from prepare_data.py, not committed
 ├── notebooks/            # Exploration and modeling notebooks
 ├── src/                  # Data preparation and modeling code
 ├── reports/              # Write-ups, figures, and presentations
-├── sample_2024_01.csv    # 5,000-row sample of January 2024 (committed)
+├── sample_2024_01.csv    # 5,000-row sample of January 2024, four study airports (committed)
 └── requirements.txt
 ```
 
 ## Getting the Data
+
+We need 32 monthly files, January 2024 through August 2026.
 
 ### Option A: Shared drive (recommended)
 
@@ -38,7 +60,7 @@ Unzip each file into `data/raw/` so you end up with `data/raw/YYYY_MM.csv`.
    - **Filter Year:** the year you want
    - **Filter Period:** one month (each download covers one month)
 3. Leave **Prezipped File** unchecked.
-4. Uncheck the 6 airport/city-market ID fields that are ticked by default.
+4. Uncheck the 6 airport/city-market ID fields that are ticked by default (`OriginAirportID`, `OriginAirportSeqID`, `OriginCityMarketID`, and the three `Dest…` equivalents). Make sure `Origin` and `OriginCityName` are ticked instead.
 5. Tick exactly these fields:
 
    | Category | Fields |
@@ -54,6 +76,8 @@ Unzip each file into `data/raw/` so you end up with `data/raw/YYYY_MM.csv`.
    | Delay causes | `CarrierDelay`, `WeatherDelay`, `NASDelay`, `SecurityDelay`, `LateAircraftDelay` |
 
 6. Save each month as `data/raw/YYYY_MM.csv` (e.g., `data/raw/2024_01.csv`).
+
+> **Note:** The downloaded CSV uses uppercase column names (e.g., `FL_DATE` for `FlightDate`, `OP_UNIQUE_CARRIER` for `Reporting_Airline`, `ARR_DEL15` for `ArrDel15`).
 
 > **Note:** Not all of these fields are used as features. Fields such as `DepTime`, `DepDelay`, `ArrTime`, and the delay-cause columns are only known after departure. We keep them for analysis and labeling, but they must not be used as model inputs.
 
