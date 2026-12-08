@@ -228,3 +228,6 @@ data/
 
 # Project proposal (local only)
 Predicting_Flight_Arrival_Delays.pdf
+
+#MacOS .DS_Store
+.DS_Store
