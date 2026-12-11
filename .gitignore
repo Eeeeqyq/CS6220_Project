@@ -231,3 +231,7 @@ Predicting_Flight_Arrival_Delays.pdf
 
 #MacOS .DS_Store
 .DS_Store
+# SVM experiment outputs: keep the log and results JSON, ignore large scores/models and smoke tests
+results/**/*.npy
+results/**/*.joblib
+results/svm_quick/

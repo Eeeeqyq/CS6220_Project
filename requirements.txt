@@ -15,3 +15,6 @@ seaborn>=0.13
 # Notebooks
 jupyter
 ipykernel
+
+# Progress bars (notebooks/svm_overnight.py)
+tqdm
