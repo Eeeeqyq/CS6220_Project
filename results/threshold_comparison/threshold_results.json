@@ -1,0 +1,366 @@
+{
+  "created": "2026-12-13T02:34:45",
+  "versions": {
+    "python": "3.14.7",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "3.1.1"
+  },
+  "validation_rows": 232282,
+  "validation_late_rate": 0.2586640376783393,
+  "method": "Tuned threshold = threshold maximizing F1 on the validation set (precision_recall_curve), the same for every model.",
+  "results": [
+    {
+      "model": "Majority Class Baseline",
+      "stage": "first pass",
+      "train_rows": null,
+      "fit_seconds": null,
+      "validation": {
+        "default": {
+          "threshold": null,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "predicted_late_share": 0.0
+        },
+        "tuned": {
+          "threshold": 0.0,
+          "f1": 0.4110136302224959,
+          "precision": 0.2586640376783393,
+          "recall": 1.0,
+          "predicted_late_share": 1.0
+        },
+        "roc_auc": 0.5,
+        "pr_auc": 0.2586640376783393
+      },
+      "train": null,
+      "note": "Constant score: the only possible tuned threshold predicts every flight late."
+    },
+    {
+      "model": "Historical Rate Baseline",
+      "stage": "first pass",
+      "train_rows": 708291,
+      "fit_seconds": null,
+      "validation": {
+        "default": {
+          "threshold": 0.5,
+          "f1": 0.17885769551795863,
+          "precision": 0.43842556508183944,
+          "recall": 0.11234458998385567,
+          "predicted_late_share": 0.06628150265625403
+        },
+        "tuned": {
+          "threshold": 0.19322033898305085,
+          "f1": 0.45381275249599534,
+          "precision": 0.3253873659117998,
+          "recall": 0.7497128971589302,
+          "predicted_late_share": 0.5959781644724946
+        },
+        "roc_auc": 0.6428274924299191,
+        "pr_auc": 0.36786788352433036
+      },
+      "train": {
+        "roc_auc": 0.6356420986960993,
+        "pr_auc": 0.32442828538599583,
+        "f1_at_tuned_threshold": 0.4076246722886321
+      },
+      "note": "No training: score is the flight's past delay rate."
+    },
+    {
+      "model": "Logistic Regression",
+      "stage": "first pass",
+      "train_rows": 708291,
+      "fit_seconds": 20.9,
+      "validation": {
+        "default": {
+          "threshold": 0.5,
+          "f1": 0.4663884092953607,
+          "precision": 0.35104468070789313,
+          "recall": 0.6946224389594394,
+          "predicted_late_share": 0.51182614236144
+        },
+        "tuned": {
+          "threshold": 0.49342814087867737,
+          "f1": 0.4669237614951053,
+          "precision": 0.3484842272716091,
+          "recall": 0.7073215385383552,
+          "predicted_late_share": 0.5250127000800751
+        },
+        "roc_auc": 0.6650560727969381,
+        "pr_auc": 0.3851035072670323
+      },
+      "train": {
+        "roc_auc": 0.6631847278225861,
+        "pr_auc": 0.3463545100104159,
+        "f1_at_tuned_threshold": 0.4232956399626926
+      },
+      "note": null
+    },
+    {
+      "model": "Decision Tree",
+      "stage": "first pass",
+      "train_rows": 708291,
+      "fit_seconds": 7.1,
+      "validation": {
+        "default": {
+          "threshold": 0.5,
+          "f1": 0.41169204901865686,
+          "precision": 0.33665073187240885,
+          "recall": 0.5297837990779422,
+          "predicted_late_share": 0.40705693940985527
+        },
+        "tuned": {
+          "threshold": 0.2760380751255772,
+          "f1": 0.426179119814851,
+          "precision": 0.2931847755367599,
+          "recall": 0.7800043273471697,
+          "predicted_late_share": 0.6881635253700243
+        },
+        "roc_auc": 0.6086680585085096,
+        "pr_auc": 0.3426094117178522
+      },
+      "train": {
+        "roc_auc": 0.7767224064480949,
+        "pr_auc": 0.5160521250310861,
+        "f1_at_tuned_threshold": 0.4429736480095012
+      },
+      "note": null
+    },
+    {
+      "model": "Random Forest",
+      "stage": "first pass",
+      "train_rows": 708291,
+      "fit_seconds": 9.2,
+      "validation": {
+        "default": {
+          "threshold": 0.5,
+          "f1": 0.46787146247092243,
+          "precision": 0.36054985541973317,
+          "recall": 0.6661618094968627,
+          "predicted_late_share": 0.47791477600502835
+        },
+        "tuned": {
+          "threshold": 0.4415742975959844,
+          "f1": 0.46985718626557277,
+          "precision": 0.3376766125333935,
+          "recall": 0.7720819532979378,
+          "predicted_late_share": 0.5914233560930249
+        },
+        "roc_auc": 0.6714053117969376,
+        "pr_auc": 0.3956891752413374
+      },
+      "train": {
+        "roc_auc": 0.7177532075256285,
+        "pr_auc": 0.42797674818338144,
+        "f1_at_tuned_threshold": 0.4490240941267267
+      },
+      "note": null
+    },
+    {
+      "model": "XGBoost",
+      "stage": "first pass",
+      "train_rows": 708291,
+      "fit_seconds": 6.7,
+      "validation": {
+        "default": {
+          "threshold": 0.5,
+          "f1": 0.44594449123295826,
+          "precision": 0.35990106093746804,
+          "recall": 0.5860559559276335,
+          "predicted_late_share": 0.4212035370799287
+        },
+        "tuned": {
+          "threshold": 0.3948449194431305,
+          "f1": 0.4576272032506527,
+          "precision": 0.3268399811759337,
+          "recall": 0.7629113060266631,
+          "predicted_late_share": 0.6037747221050275
+        },
+        "roc_auc": 0.6549300782063605,
+        "pr_auc": 0.3805441852187059
+      },
+      "train": {
+        "roc_auc": 0.7475956469991937,
+        "pr_auc": 0.48074783795077247,
+        "f1_at_tuned_threshold": 0.45719377002552986
+      },
+      "note": null
+    },
+    {
+      "model": "Neural Network (MLP)",
+      "stage": "first pass",
+      "train_rows": 708291,
+      "fit_seconds": 10.5,
+      "validation": {
+        "default": {
+          "threshold": 0.5,
+          "f1": 0.40261056144951723,
+          "precision": 0.36444072780243053,
+          "recall": 0.4497112327946341,
+          "predicted_late_share": 0.3191853006259633
+        },
+        "tuned": {
+          "threshold": 0.28472045063972473,
+          "f1": 0.4583420796985067,
+          "precision": 0.3242864248017463,
+          "recall": 0.7813358187840155,
+          "predicted_late_share": 0.623225217623406
+        },
+        "roc_auc": 0.6432325397737821,
+        "pr_auc": 0.3520944399183865
+      },
+      "train": {
+        "roc_auc": 0.716779899570375,
+        "pr_auc": 0.4245885567110486,
+        "f1_at_tuned_threshold": 0.4459682614042279
+      },
+      "note": null
+    },
+    {
+      "model": "Linear SVM (10k sample)",
+      "stage": "first pass",
+      "train_rows": 10000,
+      "fit_seconds": 0.2,
+      "validation": {
+        "default": {
+          "threshold": 0.0,
+          "f1": 0.45495943889518187,
+          "precision": 0.3466242426884017,
+          "recall": 0.6618011750411931,
+          "predicted_late_share": 0.4938609104450625
+        },
+        "tuned": {
+          "threshold": -0.07231557955231638,
+          "f1": 0.45700086993212446,
+          "precision": 0.332597849658038,
+          "recall": 0.7300733984654562,
+          "predicted_late_share": 0.5677839867058145
+        },
+        "roc_auc": 0.6491347373997935,
+        "pr_auc": 0.3698553846457417
+      },
+      "train": {
+        "roc_auc": 0.6820659555870127,
+        "pr_auc": 0.3636214128800258,
+        "f1_at_tuned_threshold": 0.4438720173535792
+      },
+      "note": null
+    },
+    {
+      "model": "Random Forest",
+      "stage": "tuned",
+      "train_rows": 708291,
+      "fit_seconds": 4.8,
+      "validation": {
+        "default": {
+          "threshold": 0.5,
+          "f1": 0.46838731830147645,
+          "precision": 0.3569167168162432,
+          "recall": 0.6811078008754556,
+          "predicted_late_share": 0.4936112139554507
+        },
+        "tuned": {
+          "threshold": 0.46688121054376375,
+          "f1": 0.4696072788336123,
+          "precision": 0.34392209640492544,
+          "recall": 0.7400595842417989,
+          "predicted_late_share": 0.5565993060159633
+        },
+        "roc_auc": 0.67117400363756,
+        "pr_auc": 0.39541960482214633
+      },
+      "train": {
+        "roc_auc": 0.7086469553459536,
+        "pr_auc": 0.41537253523338247,
+        "f1_at_tuned_threshold": 0.44868491125126064
+      },
+      "note": null
+    },
+    {
+      "model": "Logistic Regression",
+      "stage": "tuned",
+      "train_rows": 708291,
+      "fit_seconds": 22.0,
+      "validation": {
+        "default": {
+          "threshold": 0.5,
+          "f1": 0.46645845787682905,
+          "precision": 0.3510815447756173,
+          "recall": 0.6947888753890451,
+          "predicted_late_share": 0.5118950241516776
+        },
+        "tuned": {
+          "threshold": 0.4938555061817169,
+          "f1": 0.46693903585705565,
+          "precision": 0.3486590352937312,
+          "recall": 0.706672436462893,
+          "predicted_late_share": 0.5242679157231297
+        },
+        "roc_auc": 0.6650562406841374,
+        "pr_auc": 0.38511064706362114
+      },
+      "train": {
+        "roc_auc": 0.6631860263453,
+        "pr_auc": 0.34635957121070515,
+        "f1_at_tuned_threshold": 0.4232535582498682
+      },
+      "note": null
+    },
+    {
+      "model": "Linear SVM (10k sample)",
+      "stage": "tuned",
+      "train_rows": 10000,
+      "fit_seconds": 0.0,
+      "validation": {
+        "default": {
+          "threshold": 0.0,
+          "f1": 0.45958968588633087,
+          "precision": 0.3453925886233862,
+          "recall": 0.6866002030524441,
+          "predicted_late_share": 0.5141939539008619
+        },
+        "tuned": {
+          "threshold": -0.019558960279127683,
+          "f1": 0.46049372679727935,
+          "precision": 0.3414234280570914,
+          "recall": 0.7070885275369073,
+          "predicted_late_share": 0.5356936826788128
+        },
+        "roc_auc": 0.6547183711432918,
+        "pr_auc": 0.3731729524967284
+      },
+      "train": {
+        "roc_auc": 0.6770880784586939,
+        "pr_auc": 0.3602216241996087,
+        "f1_at_tuned_threshold": 0.43837929093978617
+      },
+      "note": null
+    },
+    {
+      "model": "Kernel SVM (Nystroem RBF)",
+      "stage": "tuned",
+      "train_rows": 708291,
+      "fit_seconds": null,
+      "validation": {
+        "default": {
+          "threshold": 0.0,
+          "f1": 0.46153688901608847,
+          "precision": 0.3330309400007375,
+          "recall": 0.7515270542416325,
+          "predicted_late_share": 0.5837085955863993
+        },
+        "tuned": {
+          "threshold": 0.002579744439572096,
+          "f1": 0.46175143560295323,
+          "precision": 0.3336618330282979,
+          "recall": 0.7494632425145216,
+          "predicted_late_share": 0.5810049853195685
+        },
+        "roc_auc": 0.6564121045840594,
+        "pr_auc": 0.3792905489197853
+      },
+      "train": null,
+      "note": "Validation scores saved by svm_overnight.py; training-set metrics not computed."
+    }
+  ]
+}
