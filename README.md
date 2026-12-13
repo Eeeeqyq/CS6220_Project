@@ -130,7 +130,7 @@ Two scripts add analysis that would make the notebook slow to rerun. Each saves 
 .venv/bin/python notebooks/final_model_analysis.py    # about 1 minute (needs data/raw/ too)
 ```
 
-- **`threshold_comparison.py`** refits every model and tunes each one's decision threshold on the validation set, so all models are compared on equal terms. It also scores each model on its training rows, to check for overfitting. It does not use the test set. Output: `results/threshold_comparison/threshold_results.json`.
+- **`threshold_comparison.py`** refits every model and tunes each one's decision threshold on the validation set, so all models are compared on equal terms. The kernel SVM is not refit: its row uses the validation scores saved by `svm_overnight.py` (`results/svm/*.npy`, not committed), and it is skipped with a message if those files are missing. It also scores each model on its training rows, to check for overfitting. It does not use the test set. Output: `results/threshold_comparison/threshold_results.json`.
 - **`final_model_analysis.py`** studies the final random forest:
   - a learning curve and train-vs-validation check;
   - a refit on train + validation, scored on the test set (its test F1 is within 0.001 of the notebook's);

@@ -5,8 +5,8 @@ tuned threshold; the other models use the default (probability >= 0.5). This scr
 model with exactly the settings used in the notebook and reports, on the validation set:
 
   - F1 / precision / recall at the default threshold (probability >= 0.5, or decision value >= 0 for
-    the SVMs); for the non-SVM models this is what the notebook's first-pass cells report, although
-    library versions can shift the numbers slightly
+    the SVMs); for the non-SVM models this is what the notebook's first-pass cells report, although a
+    different software environment (library versions, machine) can shift the numbers slightly
   - F1 / precision / recall at the threshold that maximizes validation F1 (same method as the SVM cell)
   - ROC AUC and PR AUC (threshold-free)
 

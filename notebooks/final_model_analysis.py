@@ -4,7 +4,7 @@
      training data, scored on the rows they were fitted on and on the validation set.
   2. Final model: fitted on train + validation, scored on the test set with threshold 0.45
      (same as the notebook). The notebook's test results are stored next to it for comparison
-     (library versions can shift the last digits).
+     (a different software environment can shift the last digits).
   3. Group analysis on the test set: by airline, departure period, month and origin airport.
   4. Error analysis on the test set with fields that are NOT model inputs: the arrival delay in
      minutes and the BTS delay-cause fields. They are taken from data/raw/ by replaying the
