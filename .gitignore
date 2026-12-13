@@ -235,3 +235,4 @@ Predicting_Flight_Arrival_Delays.pdf
 results/**/*.npy
 results/**/*.joblib
 results/svm_quick/
+!results/svm/svm_run.log

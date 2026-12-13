@@ -1,0 +1,212 @@
+[
+  {
+    "run_id": "nystroem_c300_g0.5",
+    "kind": "Nystroem RBF + LinearSVC",
+    "params": {
+      "n_components": 300,
+      "gamma": 0.02391735650599003,
+      "gamma_multiplier": 0.5,
+      "C": 1.0
+    },
+    "train_rows": 708291,
+    "started": "2026-12-11T03:47:07",
+    "train_minutes": 1.05,
+    "predict_minutes": 0.01,
+    "validation": {
+      "threshold": 0.002579744536595263,
+      "f1": 0.46175143560295323,
+      "precision": 0.3336618330282979,
+      "recall": 0.7494632425145216,
+      "accuracy": 0.5480493538027054,
+      "roc_auc": 0.6564121052606342,
+      "pr_auc": 0.3792905684093435,
+      "tn": 82272,
+      "fp": 89927,
+      "fn": 15053,
+      "tp": 45030
+    },
+    "status": "done",
+    "finished": "2026-12-11T03:48:10"
+  },
+  {
+    "run_id": "nystroem_c300_g1.0",
+    "kind": "Nystroem RBF + LinearSVC",
+    "params": {
+      "n_components": 300,
+      "gamma": 0.04783471301198006,
+      "gamma_multiplier": 1.0,
+      "C": 1.0
+    },
+    "train_rows": 708291,
+    "started": "2026-12-11T03:48:10",
+    "train_minutes": 0.73,
+    "train_estimate_minutes": 1.05,
+    "predict_minutes": 0.01,
+    "validation": {
+      "threshold": 0.034926737949983855,
+      "f1": 0.4603489622095427,
+      "precision": 0.3338405606986245,
+      "recall": 0.7412412828919994,
+      "accuracy": 0.5504774369085853,
+      "roc_auc": 0.6539350846680764,
+      "pr_auc": 0.37662543527322445,
+      "tn": 83330,
+      "fp": 88869,
+      "fn": 15547,
+      "tp": 44536
+    },
+    "status": "done",
+    "finished": "2026-12-11T03:48:55"
+  },
+  {
+    "run_id": "nystroem_c300_g2.0",
+    "kind": "Nystroem RBF + LinearSVC",
+    "params": {
+      "n_components": 300,
+      "gamma": 0.09566942602396011,
+      "gamma_multiplier": 2.0,
+      "C": 1.0
+    },
+    "train_rows": 708291,
+    "started": "2026-12-11T03:48:55",
+    "train_minutes": 0.67,
+    "train_estimate_minutes": 1.05,
+    "predict_minutes": 0.01,
+    "validation": {
+      "threshold": 0.09592720804092436,
+      "f1": 0.45697126265469923,
+      "precision": 0.34187074127606853,
+      "recall": 0.6889136694239635,
+      "accuracy": 0.5764889229471074,
+      "roc_auc": 0.6473436707511799,
+      "pr_auc": 0.3702872458220388,
+      "tn": 92516,
+      "fp": 79683,
+      "fn": 18691,
+      "tp": 41392
+    },
+    "status": "done",
+    "finished": "2026-12-11T03:49:35"
+  },
+  {
+    "run_id": "nystroem_c1000_g0.5",
+    "kind": "Nystroem RBF + LinearSVC",
+    "params": {
+      "n_components": 1000,
+      "gamma": 0.02391735650599003,
+      "gamma_multiplier": 0.5,
+      "C": 1.0
+    },
+    "train_rows": 708291,
+    "started": "2026-12-11T03:49:35",
+    "train_minutes": 30.34,
+    "train_estimate_minutes": 3.5,
+    "predict_minutes": 0.02,
+    "validation": {
+      "threshold": 0.010276008182095397,
+      "f1": 0.4611542497376705,
+      "precision": 0.33672241930170016,
+      "recall": 0.7314548208311835,
+      "accuracy": 0.5578477884640222,
+      "roc_auc": 0.6523892927120458,
+      "pr_auc": 0.3671003656439895,
+      "tn": 85630,
+      "fp": 86569,
+      "fn": 16135,
+      "tp": 43948
+    },
+    "status": "done",
+    "finished": "2026-12-11T04:19:58"
+  },
+  {
+    "run_id": "nystroem_c1000_g1.0",
+    "kind": "Nystroem RBF + LinearSVC",
+    "params": {
+      "n_components": 1000,
+      "gamma": 0.04783471301198006,
+      "gamma_multiplier": 1.0,
+      "C": 1.0
+    },
+    "train_rows": 708291,
+    "started": "2026-12-11T04:19:58",
+    "train_minutes": 18.67,
+    "train_estimate_minutes": 3.5,
+    "predict_minutes": 0.02,
+    "validation": {
+      "threshold": 0.013989767515596996,
+      "f1": 0.46046826056218104,
+      "precision": 0.33369983096231803,
+      "recall": 0.7425561306858846,
+      "accuracy": 0.5498962468034544,
+      "roc_auc": 0.6526261053871886,
+      "pr_auc": 0.36968034057927335,
+      "tn": 83116,
+      "fp": 89083,
+      "fn": 15468,
+      "tp": 44615
+    },
+    "status": "done",
+    "finished": "2026-12-11T04:38:40"
+  },
+  {
+    "run_id": "nystroem_c1000_g2.0",
+    "kind": "Nystroem RBF + LinearSVC",
+    "params": {
+      "n_components": 1000,
+      "gamma": 0.09566942602396011,
+      "gamma_multiplier": 2.0,
+      "C": 1.0
+    },
+    "train_rows": 708291,
+    "started": "2026-12-11T04:38:40",
+    "train_minutes": 17.05,
+    "train_estimate_minutes": 3.5,
+    "predict_minutes": 0.02,
+    "validation": {
+      "threshold": 0.07026083594568487,
+      "f1": 0.46020556594574724,
+      "precision": 0.3384563537470414,
+      "recall": 0.7187557212522677,
+      "accuracy": 0.5638620297741538,
+      "roc_auc": 0.6519854972248349,
+      "pr_auc": 0.37002324309060786,
+      "tn": 87790,
+      "fp": 84409,
+      "fn": 16898,
+      "tp": 43185
+    },
+    "status": "done",
+    "finished": "2026-12-11T04:55:44"
+  },
+  {
+    "run_id": "exact_rbf_100k",
+    "kind": "Exact RBF SVC",
+    "params": {
+      "sample_size": 100000,
+      "gamma": 0.04783471301198006,
+      "C": 1.0,
+      "kernel": "rbf"
+    },
+    "train_rows": 100000,
+    "started": "2026-12-11T04:55:49",
+    "train_minutes": 15.56,
+    "train_estimate_minutes": 6.68,
+    "predict_minutes": 17.03,
+    "n_support_vectors": 78936,
+    "validation": {
+      "threshold": -0.09231180890137784,
+      "f1": 0.45961623834656934,
+      "precision": 0.3266034336509005,
+      "recall": 0.7754106818900521,
+      "accuracy": 0.5283663822422745,
+      "roc_auc": 0.6381104755911992,
+      "pr_auc": 0.3389308958203265,
+      "tn": 76141,
+      "fp": 96058,
+      "fn": 13494,
+      "tp": 46589
+    },
+    "status": "done",
+    "finished": "2026-12-11T05:28:25"
+  }
+]
