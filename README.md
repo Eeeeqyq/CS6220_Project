@@ -52,7 +52,7 @@ We need 32 monthly files, January 2024 through August 2026.
 
 ### Option A: Shared drive (recommended)
 
-The full raw data (zipped monthly files named `YYYY_MM.zip`) is on our shared drive: [TODO: link]
+The full raw data (zipped monthly files named `YYYY_MM.zip`) is on our shared drive: [Link to raw data](https://northeastern-my.sharepoint.com/:f:/g/personal/lyu_ti_northeastern_edu/IgCBZZTn6eo4TqIP_oqu8RwyAYgKaWikWlUmTdN5MahDyAw?e=3YgHeK)
 
 Put the monthly CSVs in `data/raw/` so you end up with `data/raw/YYYY_MM.csv` (e.g., `data/raw/2024_01.csv`).
 
