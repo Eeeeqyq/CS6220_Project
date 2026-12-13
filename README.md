@@ -4,7 +4,7 @@
 
 ## Overview
 
-We predict whether a flight departing one of four major Northeast airports — Boston Logan (BOS), Newark (EWR), New York JFK (JFK), and Philadelphia (PHL) — will arrive 15 or more minutes late (`ArrDel15`), using only information available before departure. If the data for all four airports proves too large to handle, we may narrow the scope to BOS only.
+We predict whether a flight departing one of four major Northeast airports — Boston Logan (BOS), Newark (EWR), New York JFK (JFK), and Philadelphia (PHL) — will arrive 15 or more minutes late (`ArrDel15`), using only information available before departure.
 
 The data comes from the Bureau of Transportation Statistics (BTS) *Reporting Carrier On-Time Performance (1987–present)* dataset, covering January 2024 through August 2026 (32 months).
 
@@ -22,11 +22,11 @@ The data comes from the Bureau of Transportation Statistics (BTS) *Reporting Car
 
 After model selection, we may retrain the best model on train + validation before the final test evaluation.
 
-**Inputs.** Only fields known before departure: airline, origin, destination, distance, scheduled departure and arrival hour, day of week, and month, plus derived features such as holiday proximity and the number of flights scheduled at the origin airport in the same hour. Fields recorded after departure (`DepTime`, `DepDelay`, `ArrTime`, `ArrDelay`, and the delay-cause fields) are used only to build the label or for error analysis. Cancelled and diverted flights are excluded from the main task.
+**Inputs.** Only fields known before departure: airline, origin, destination, distance, scheduled flight time, scheduled departure and arrival time, and the date (year, month, day of month, day of week), plus derived features: a holiday-travel flag, the scheduled departure period (morning, afternoon, evening, night), and each flight's past delay count and rate by airline + flight number + route and by airline + route, computed only from earlier days. Fields recorded after departure (`DepTime`, `DepDelay`, `ArrTime`, `ArrDelay`, and the delay-cause fields) are used only to build the label or for error analysis. Cancelled and diverted flights are excluded from the main task.
 
-**Models.** Majority-class baseline, historical-rate baseline (late rate by route, or by airline and departure hour), logistic regression, decision tree, random forest, XGBoost, a multilayer perceptron, and a linear SVM (trained on a 10,000-flight sample). KNN is optional, run on a sample. As a side experiment, we also tried RBF-kernel SVMs (see [Kernel SVM Experiment](#kernel-svm-experiment-optional)). They did not beat logistic regression or random forest, so we did not pursue them further.
+**Models.** Majority-class baseline, historical-rate baseline (the flight's past late rate by airline + flight number + route), logistic regression, decision tree, random forest, XGBoost, a multilayer perceptron, and a linear SVM (trained on a 10,000-flight sample). KNN was optional in the proposal and was not run. Random forest is the final model. As a side experiment, we also tried RBF-kernel SVMs (see [Kernel SVM Experiment](#kernel-svm-experiment-optional)). They did not beat logistic regression or random forest, so we did not pursue them further.
 
-**Metrics** (for the "late" class): precision, recall, F1, ROC AUC, PR AUC, and the confusion matrix. We use class weights where supported and pick each model's decision threshold on the validation set to maximize F1.
+**Metrics** (for the "late" class): precision, recall, F1, ROC AUC, PR AUC, and the confusion matrix. We use class weights where supported. The notebook tunes the decision threshold on the validation set (to maximize F1) for the SVMs and the final random forest; `notebooks/threshold_comparison.py` does it for every model, for a fair comparison (see [Additional Analysis](#additional-analysis)).
 
 ## Repository Structure
 
@@ -38,10 +38,14 @@ After model selection, we may retrain the best model on train + validation befor
 ├── notebooks/
 │   ├── data_preprocessing.ipynb              # Reads data/raw/*.csv, writes the three split CSVs to data/processed/
 │   ├── model_training_and_evaluation.ipynb   # Reads the split CSVs from data/processed/, trains and evaluates models
+│   ├── threshold_comparison.py               # Fair comparison: threshold tuned for every model, plus train-vs-validation check
+│   ├── final_model_analysis.py               # Learning curve, group analysis and delay-cause error analysis of the final model
 │   ├── svm_overnight.py                      # Kernel SVM side experiment, writes its results to results/svm/
 │   └── Untitled-1.ipynb                      # Early exploration of January 2024 (reads data/raw/2024_01.csv)
 ├── results/
-│   └── svm/              # svm_results.json and svm_run.log (committed); trained models and scores are not committed
+│   ├── threshold_comparison/   # threshold_results.json
+│   ├── final_model/            # analysis_results.json, learning_curve.png, error_analysis.png (test_probabilities.npy not committed)
+│   └── svm/                    # svm_results.json and svm_run.log (committed); trained models and scores are not committed
 ├── CS6220 Project Report.docx   # Final report draft
 ├── project_proposal.pdf
 ├── sample_2024_01.csv    # 5,000-row sample of January 2024, four study airports (committed)
@@ -116,6 +120,24 @@ Then run the notebooks in `notebooks/`, in order:
 > **Note:** No path editing is needed: when the notebooks are run from `notebooks/`, paths resolve automatically, and `data/processed/` is created if missing.
 
 To explore the data without downloading anything, use `sample_2024_01.csv`.
+
+## Additional Analysis
+
+Two scripts add analysis that would make the notebook slow to rerun. Each saves its results to `results/`, and the training notebook reads those files, so **you do not need to rerun the scripts** to reproduce the notebook. Both use the settings from the notebook and need `data/processed/` (run `data_preprocessing.ipynb` first). Run them from the repo root:
+
+```bash
+.venv/bin/python notebooks/threshold_comparison.py    # about 2 minutes
+.venv/bin/python notebooks/final_model_analysis.py    # about 1 minute (needs data/raw/ too)
+```
+
+- **`threshold_comparison.py`** refits every model and tunes each one's decision threshold on the validation set, so all models are compared on equal terms. It also scores each model on its training rows, to check for overfitting. It does not use the test set. Output: `results/threshold_comparison/threshold_results.json`.
+- **`final_model_analysis.py`** studies the final random forest:
+  - a learning curve and train-vs-validation check;
+  - a refit on train + validation, scored on the test set (its test F1 is within 0.001 of the notebook's);
+  - test results by airline, departure period, month and airport;
+  - an error analysis by delay length and BTS delay cause. These fields are not model inputs, so the script takes them from `data/raw/` and checks that every test row matches `test_data.csv` before using them.
+
+  Output: `results/final_model/analysis_results.json`, `learning_curve.png` and `error_analysis.png`.
 
 ## Kernel SVM Experiment (Optional)
 
