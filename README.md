@@ -24,7 +24,7 @@ After model selection, we may retrain the best model on train + validation befor
 
 **Inputs.** Only fields known before departure: airline, origin, destination, distance, scheduled departure and arrival hour, day of week, and month, plus derived features such as holiday proximity and the number of flights scheduled at the origin airport in the same hour. Fields recorded after departure (`DepTime`, `DepDelay`, `ArrTime`, `ArrDelay`, and the delay-cause fields) are used only to build the label or for error analysis. Cancelled and diverted flights are excluded from the main task.
 
-**Models.** Majority-class baseline, historical-rate baseline (late rate by route, or by airline and departure hour), logistic regression, decision tree, random forest, XGBoost, and a multilayer perceptron. KNN is optional, run on a sample.
+**Models.** Majority-class baseline, historical-rate baseline (late rate by route, or by airline and departure hour), logistic regression, decision tree, random forest, XGBoost, a multilayer perceptron, and a linear SVM (trained on a 10,000-flight sample). KNN is optional, run on a sample. As a side experiment, we also tried RBF-kernel SVMs (see [Kernel SVM Experiment](#kernel-svm-experiment-optional)). They did not beat logistic regression or random forest, so we did not pursue them further.
 
 **Metrics** (for the "late" class): precision, recall, F1, ROC AUC, PR AUC, and the confusion matrix. We use class weights where supported and pick each model's decision threshold on the validation set to maximize F1.
 
@@ -38,10 +38,12 @@ After model selection, we may retrain the best model on train + validation befor
 ├── notebooks/
 │   ├── data_preprocessing.ipynb              # Reads data/raw/*.csv, writes the three split CSVs to data/processed/
 │   ├── model_training_and_evaluation.ipynb   # Reads the split CSVs from data/processed/, trains and evaluates models
+│   ├── svm_overnight.py                      # Kernel SVM side experiment, writes its results to results/svm/
 │   └── Untitled-1.ipynb                      # Early exploration of January 2024 (reads data/raw/2024_01.csv)
+├── results/
+│   └── svm/              # svm_results.json and svm_run.log (committed); trained models and scores are not committed
+├── CS6220 Project Report.docx   # Final report draft
 ├── project_proposal.pdf
-├── src/                  # Data preparation and modeling code
-├── reports/              # Write-ups, figures, and presentations
 ├── sample_2024_01.csv    # 5,000-row sample of January 2024, four study airports (committed)
 └── requirements.txt
 ```
@@ -96,7 +98,7 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-`requirements.txt` installs pandas, numpy, pyarrow, scikit-learn, lightgbm, xgboost, matplotlib, seaborn, jupyter, and ipykernel.
+`requirements.txt` installs pandas, numpy, pyarrow, scikit-learn, lightgbm, xgboost, matplotlib, seaborn, jupyter, ipykernel, and tqdm (progress bars for the SVM script).
 
 Optionally, register the environment as a Jupyter kernel:
 
@@ -115,6 +117,29 @@ Then run the notebooks in `notebooks/`, in order:
 
 To explore the data without downloading anything, use `sample_2024_01.csv`.
 
+## Kernel SVM Experiment (Optional)
+
+`notebooks/svm_overnight.py` is a side experiment that tests whether an RBF-kernel SVM does better than the linear SVM. It is too slow to run inside the notebook, so it runs as a separate script and saves its results to `results/svm/`. The training notebook reads `results/svm/svm_results.json` directly, so **you do not need to rerun the script** to reproduce the notebook.
+
+The script trains on `data/processed/train_data.csv` and scores every model on `val_data.csv`. It does not use the test set. It runs:
+
+- **Nystroem RBF approximation + linear SVM** on all 708,291 training flights: 300 or 1,000 components × 3 gamma values (6 runs)
+- **Exact RBF SVM** on a stratified random sample of 100,000 training flights
+
+Run it from the repo root after preprocessing:
+
+```bash
+caffeinate -is .venv/bin/python notebooks/svm_overnight.py   # macOS (caffeinate keeps the Mac awake)
+python notebooks/svm_overnight.py                            # Windows / Linux
+python notebooks/svm_overnight.py --quick                    # 1–2 minute smoke test, saved to results/svm_quick/
+```
+
+Use `--only nystroem` or `--only exact` to run one part, and `--exact-size N` to change the exact SVM's sample size. The full run took about 1 h 40 min on our machine: the 1,000-component runs take 17–30 minutes each, and the exact SVM about 33 minutes including scoring. Results are saved after every run, and rerunning the script skips runs that are already saved.
+
+Outputs in `results/svm/`: `svm_run.log` (progress log) and `svm_results.json` (settings, timings and validation metrics for each run). The per-run validation scores (`*_val_scores.npy`) and trained models (`*.joblib`) are also written there but are not committed.
+
+**Result:** the best kernel SVM (Nystroem, 300 components) reached a validation F1 of 0.462 and ROC AUC of 0.656, below logistic regression and random forest. The exact RBF SVM on 100,000 rows was slower and did worse (ROC AUC 0.638).
+
 ## Note on Data
 
-The raw data is not committed because the monthly files exceed GitHub's file size limits. Only the small `sample_2024_01.csv` is tracked in the repo. `.gitignore` excludes `data/`, `*.csv`, `*.zip`, and `*.parquet`, with an exception for `sample_2024_01.csv`.
+The raw data is not committed because the monthly files exceed GitHub's file size limits. Only the small `sample_2024_01.csv` is tracked in the repo. `.gitignore` excludes `data/`, `*.csv`, `*.zip`, and `*.parquet`, with an exception for `sample_2024_01.csv`. It also excludes the large SVM outputs (`results/**/*.npy`, `results/**/*.joblib`) and the smoke-test folder `results/svm_quick/`.
