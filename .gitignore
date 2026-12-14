@@ -244,3 +244,6 @@ results/svm_quick/
 demo/parity.json
 .vercel/
 !demo/site/data/
+
+# Presentation script (local only)
+CS6220 Presentation Script.docx
