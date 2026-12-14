@@ -13,22 +13,22 @@ const PERIODS = { Morning: "5:00–10:59 AM", Afternoon: "11:00 AM–4:59 PM", E
   Night: "9:00 PM–4:59 AM" };
 // Example days for Replay (picked from the 2026 test data; the numbers shown are computed live)
 const PRESETS = [
-  { emoji: "📅", label: "Typical day", origin: "BOS", date: "2026-08-14",
+  { label: "Typical day", origin: "BOS", date: "2026-08-14",
     note: "A day close to the model's average results on the 2026 test set." },
-  { emoji: "🎯", label: "The model did well", origin: "BOS", date: "2026-06-22",
+  { label: "The model did well", origin: "BOS", date: "2026-06-22",
     note: "Delays piled up in the afternoon and evening, the pattern the model knows best." },
-  { emoji: "🚨", label: "Mass delays", origin: "BOS", date: "2026-01-19",
+  { label: "Mass delays", origin: "BOS", date: "2026-01-19",
     note: "Most flights were late, including in the morning. The model cannot see same-day conditions such as weather, so it missed many of them." },
-  { emoji: "😴", label: "Quiet day", origin: "EWR", date: "2026-01-13",
+  { label: "Quiet day", origin: "EWR", date: "2026-01-13",
     note: "Hardly any flights were late, but the model still flagged most afternoon and evening flights: it judges the time of day, not the day's conditions." },
 ];
 // Example flights for "Check a flight": each picks a real flight from the lookup table when the page loads
 const CHECK_PRESETS = [
-  { emoji: "☀️", label: "Early-morning flight", origin: "BOS", carrier: "B6", target: 600,
+  { label: "Early-morning flight", origin: "BOS", carrier: "B6", target: 600,
     desc: "The first departures of the day are the least likely to be late." },
-  { emoji: "🌆", label: "Evening rush", origin: "EWR", carrier: "UA", target: 1800,
+  { label: "Evening rush", origin: "EWR", carrier: "UA", target: 1800,
     desc: "Delays build up through the day, so evening flights carry more risk." },
-  { emoji: "🎄", label: "Holiday getaway", origin: "JFK", carrier: "B6", target: 1500, date: "2026-12-23",
+  { label: "Holiday getaway", origin: "JFK", carrier: "B6", target: 1500, date: "2026-12-23",
     dests: ["MCO", "FLL", "TPA", "PBI", "DJT"], desc: "A Florida flight in the Christmas travel window." },
 ];
 
@@ -188,12 +188,11 @@ function presetCard(p, meta) {
   b.type = "button";
   b.className = "preset";
   b.setAttribute("aria-pressed", "false");
-  for (const [cls, text] of [["emoji", p.emoji], ["name", p.label], ["meta", meta], ["desc", p.desc ?? p.note]]) {
+  for (const [cls, text] of [["name", p.label], ["meta", meta], ["desc", p.desc ?? p.note]]) {
     if (!text) continue;
     const span = document.createElement("span");
     span.className = cls;
     span.textContent = text;
-    if (cls === "emoji") span.setAttribute("aria-hidden", "true");
     b.appendChild(span);
   }
   return b;
