@@ -236,3 +236,6 @@ results/**/*.npy
 results/**/*.joblib
 results/svm_quick/
 !results/svm/svm_run.log
+
+# Word lock files
+~$*
