@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" class="preload">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flight Delay Risk Explorer · BOS, EWR, JFK, PHL</title>
+  <meta name="description" content="Estimate the risk of a 15+ minute arrival delay for flights leaving Boston, Newark, JFK and Philadelphia. CS 6220 Final Project: a Random Forest trained on BTS on-time data.">
+  <meta name="theme-color" content="#09090b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b7fff'/%3E%3Cpath d='M7 19l18-7-3 9-6-2-3 4v-5l9-6-11 5z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <h1>Flight Delay Risk Explorer</h1>
+      <p>Will a flight from Boston, Newark, New York JFK or Philadelphia arrive 15+ minutes late? Powered by a Random Forest trained on BTS on-time data from 2024–2025 and tested on 301,142 flights from 2026.</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Demo sections">
+      <button role="tab" id="tab-check" aria-controls="panel-check" aria-selected="true">Check a flight</button>
+      <button role="tab" id="tab-replay" aria-controls="panel-replay" aria-selected="false" tabindex="-1">Replay 2026</button>
+      <button role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1">About<span class="wide"> the model</span></button>
+    </nav>
+
+    <p id="load-status" class="status" role="status">Loading model (50 trees)…</p>
+
+    <!-- ============ Check a flight ============ -->
+    <section id="panel-check" role="tabpanel" aria-labelledby="tab-check">
+      <div class="presets presets-3" id="c-presets" role="group" aria-label="Example flights"></div>
+
+      <div class="card result">
+        <p id="r-live" class="sr-only" aria-live="polite"></p>
+        <div class="big-label">Estimated chance of a 15+ min delay</div>
+        <div class="big-number" id="r-chance">–</div>
+        <div class="big-unit" id="r-unit"></div>
+        <p class="level" id="r-compare"></p>
+        <div class="bar-wrap" aria-hidden="true">
+          <div class="bar-track">
+            <div class="bar-fill" id="r-bar"></div>
+            <div class="bar-avg" id="r-bar-avg"></div>
+          </div>
+          <div class="bar-ends"><span>0%</span><span id="r-bar-avg-label"></span><span>60%</span></div>
+        </div>
+        <div class="result-facts">
+          <p id="r-pct-label"></p>
+          <p id="r-flag"></p>
+        </div>
+        <p class="note" id="r-date-note" hidden></p>
+      </div>
+
+      <form id="check-form" class="card" autocomplete="off">
+        <h2>Pick a Flight</h2>
+        <div class="grid-2">
+          <label class="field">Departure airport
+            <select id="f-origin"></select>
+          </label>
+          <label class="field">Airline
+            <select id="f-carrier"></select>
+          </label>
+          <div class="field">
+            <label for="f-search">Search flights</label>
+            <input id="f-search" type="search" placeholder="Number or city, e.g. 1234 or Orlando">
+          </div>
+          <label class="field">Flight
+            <select id="f-flight"></select>
+          </label>
+          <label class="field">Date
+            <input id="f-date" type="date" min="2024-01-01" max="2027-12-31" required>
+          </label>
+          <div class="field">
+            <div class="slider-head"><label for="f-dep">Scheduled departure</label><output id="f-dep-value" for="f-dep" class="mono"></output></div>
+            <input id="f-dep" type="range" min="0" max="1439" step="1" value="540">
+          </div>
+        </div>
+        <p id="f-schedule" class="hint"></p>
+        <p class="hint">The list shows flights that operated from June 2026 onwards. Times are local.</p>
+      </form>
+
+      <div class="card">
+        <h2>If This Flight Left at a Different Time</h2>
+        <p class="sub">Same flight, same day: only the scheduled departure (and arrival) time changes.</p>
+        <div id="whatif-chart" class="chart-host"></div>
+        <details class="table-toggle"><summary>Show as table</summary><div id="whatif-table"></div></details>
+      </div>
+
+      <div class="card two-col">
+        <div>
+          <h2>What the Model Looked At</h2>
+          <dl id="r-history" class="facts"></dl>
+        </div>
+        <div>
+          <h2>What It Can't See</h2>
+          <p class="sub">Same-day weather, air traffic control programs, crew or maintenance problems, and how late the incoming aircraft is. These cause most of the delays the model misses.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Replay 2026 ============ -->
+    <section id="panel-replay" role="tabpanel" aria-labelledby="tab-replay" hidden>
+      <div class="presets presets-4" id="p-presets" role="group" aria-label="Example days"></div>
+
+      <div class="card">
+        <h2>Choose a Day</h2>
+        <div class="grid-2">
+          <label class="field">Airport <select id="p-origin"></select></label>
+          <label class="field">Date <input id="p-date" type="date" min="2026-01-01" max="2026-08-31"></label>
+        </div>
+        <p class="note" id="p-note" hidden></p>
+      </div>
+
+      <div class="tiles" id="p-tiles"></div>
+
+      <div class="card">
+        <h2 id="p-scatter-title">Every Departure That Day</h2>
+        <p class="sub">Each dot is one flight, placed by its scheduled departure time and the model's estimated chance of a delay. The model flagged every flight above the dashed line.</p>
+        <div class="legend" id="p-scatter-legend"></div>
+        <div id="p-scatter" class="chart-host"></div>
+        <p class="table-toggle"><a href="#flights-card">Every dot is also listed in the flight table below.</a></p>
+      </div>
+
+      <div class="card">
+        <h2 id="p-month-title">Day by Day</h2>
+        <p class="sub">The model's average estimate barely moves from day to day, while real delays swing with the weather and traffic. Click a day to open it.</p>
+        <div class="legend" id="p-month-legend"></div>
+        <div id="p-month" class="chart-host"></div>
+        <details class="table-toggle"><summary>Show as table</summary><div id="p-month-table"></div></details>
+      </div>
+
+      <div class="card" id="flights-card">
+        <div class="table-head">
+          <h2>Flights</h2>
+          <div class="chips" id="p-chips" role="group" aria-label="Filter flights"></div>
+        </div>
+        <div class="table-scroll" id="p-table"></div>
+      </div>
+    </section>
+
+    <!-- ============ About ============ -->
+    <section id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+      <div class="card prose">
+        <h2>What This Demo Shows</h2>
+        <p>The model predicts whether a flight will arrive 15 or more minutes late (the BTS <code>ARR_DEL15</code> label), using only what is known before departure: the date, scheduled times, airline, route, distance, holiday periods, and how often the same flight and the same airline route were late in the past.</p>
+        <p>It is the final model from our project: a Random Forest with 50 trees (maximum depth 15), trained on January 2024 – December 2025 and tested on January – August 2026. The demo runs a refit with the same settings and random seed; its test results match the report to three decimal places. We checked on 3,000 test flights that the browser gives exactly the same features and scores as scikit-learn.</p>
+      </div>
+
+      <div class="tiles tiles-5" id="a-tiles"></div>
+
+      <div class="card prose">
+        <h2>How to Read the Numbers</h2>
+        <p><strong>Estimated chance.</strong> A Random Forest trained with balanced class weights gives scores that are not real probabilities. To turn a score into a chance, we looked at all 2026 test flights with a similar score and counted how many were actually late. <span id="a-calib-example"></span></p>
+        <p><strong>The model's flag.</strong> In the project we flagged a flight when its score was at least 0.45, the best F1-score among the thresholds we tried on the validation set (0.30 to 0.60 in steps of 0.05). That threshold favors catching delays: <span id="a-flag-stats">it flags most flights, catches most late arrivals, and is often wrong when it flags one.</span></p>
+        <p><strong>History.</strong> For flights you check, the delay history counts every flight in our data, January 2024 – August 2026. In Replay, each flight's score uses only the history of earlier flights, exactly as in the project.</p>
+      </div>
+
+      <div class="card">
+        <h2>Results by Time of Day (2026 Test Flights)</h2>
+        <p class="sub">Much of the model's skill comes from the time of day: it flags almost every evening flight and few morning ones.</p>
+        <div id="a-period" class="table-scroll"></div>
+      </div>
+
+      <div class="card prose">
+        <h2>Limits</h2>
+        <ul>
+          <li>Precision is low: most flagged flights still arrive on time. Treat the result as a risk level, not a forecast.</li>
+          <li>The model cannot see same-day conditions such as weather, air traffic or crew problems, which cause most of the delays it misses.</li>
+          <li>The estimated chance is calibrated on the same 2026 flights shown in Replay, so it describes that period. It is not an official forecast, and this is a class project, not a flight-status service.</li>
+        </ul>
+        <p>Data: <a href="https://www.transtats.bts.gov/Tables.asp?QO_VQ=EFD" target="_blank" rel="noopener">BTS Reporting Carrier On-Time Performance (1987–present)</a>. Code and report: <a href="https://github.com/Eeeeqyq/CS6220_Project" target="_blank" rel="noopener">GitHub repository</a>.</p>
+      </div>
+    </section>
+
+    <p class="footer">CS 6220 Final Project · Random Forest model (50 trees) trained on U.S. Bureau of Transportation Statistics on-time data · Estimates only, not live flight status</p>
+  </div>
+</body>
+</html>

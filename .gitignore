@@ -239,3 +239,8 @@ results/svm_quick/
 
 # Word lock files
 ~$*
+
+# Demo: test fixture (rebuilt by demo/export_demo.py) and Vercel project link
+demo/parity.json
+.vercel/
+!demo/site/data/

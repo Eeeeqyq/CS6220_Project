@@ -2,6 +2,8 @@
 
 **CS 6220 – Data Mining Techniques, Northeastern University**
 
+**Live demo: <https://flight-delay-risk.vercel.app>** — check the delay risk of a flight, or replay the 2026 test flights to compare the model's predictions with what actually happened. The page runs our final random forest in the browser. See [`demo/README.md`](demo/README.md) for how it is built.
+
 ## Overview
 
 We predict whether a flight departing one of four major Northeast airports — Boston Logan (BOS), Newark (EWR), New York JFK (JFK), and Philadelphia (PHL) — will arrive 15 or more minutes late (`ArrDel15`), using only information available before departure.
@@ -35,6 +37,7 @@ After model selection, we may retrain the best model on train + validation befor
 ├── data/                 # Not committed
 │   ├── raw/              # 32 monthly BTS CSVs (data/raw/YYYY_MM.csv), Jan 2024 – Aug 2026
 │   └── processed/        # train_data.csv, val_data.csv, test_data.csv, written by data_preprocessing.ipynb
+├── demo/                 # Live demo (static site deployed on Vercel); see demo/README.md
 ├── notebooks/
 │   ├── data_preprocessing.ipynb              # Reads data/raw/*.csv, writes the three split CSVs to data/processed/
 │   ├── model_training_and_evaluation.ipynb   # Reads the split CSVs from data/processed/, trains and evaluates models
